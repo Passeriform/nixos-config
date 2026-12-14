@@ -45,6 +45,18 @@
       stivo.tailwind-fold
     ]);
 
+  rustExtensions =
+    (with pkgs.vscode-extensions; [
+      rust-lang.rust-analyzer
+      hbenl.vscode-test-explorer
+      ms-vscode.test-adapter-converter
+      vadimcn.vscode-lldb
+    ])
+    ++ (with inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system}.vscode-marketplace; [
+      swellaby.vscode-rust-test-adapter
+      tamasfe.even-better-toml
+    ]);
+
   pythonExtensions = with pkgs.vscode-extensions; [
     ms-python.python
     ms-python.vscode-pylance
@@ -87,12 +99,18 @@ in {
         userSettings = mergeSettings [userSettings pythonSettings];
         extensions = commonExtensions ++ pythonExtensions;
       };
+      rust = {
+        inherit userSettings;
+        extensions = commonExtensions ++ rustExtensions;
+      };
       scad = {
         inherit userSettings;
         extensions = commonExtensions ++ scadExtensions;
       };
     };
   };
+
+  home.shellAliases.code = "codium";
 
   xdg.mimeApps = let
     associations =
